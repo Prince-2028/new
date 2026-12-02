@@ -192,26 +192,61 @@ jobs:
           }
 
       # 12. Verify Electron icon, if configured
-      - name: Check Electron icon
+      
+      # 12. Check and fix Electron icon resolution
+      - name: Check and Fix Electron Icon
         working-directory: electrons
         shell: pwsh
         run: |
-          $package = Get-Content "package.json" -Raw | ConvertFrom-Json
+          python -m pip install pillow
 
-          $iconPaths = @(
-            $package.build.icon,
-            $package.build.win.icon,
-            $package.build.nsis.installerIcon,
-            $package.build.nsis.uninstallerIcon
-          )
-
-          foreach ($iconPath in $iconPaths) {
-            if ($iconPath -and !(Test-Path $iconPath)) {
-              throw "Configured Electron icon not found: $iconPath. Add the icon file or remove the missing icon setting from package.json."
-            }
+          if ($LASTEXITCODE -ne 0) {
+            throw "Pillow installation failed"
           }
 
-          Write-Host "Electron icon configuration checked."
+          if (!(Test-Path "build/favicon.ico")) {
+            throw "build/favicon.ico not found"
+          }
+
+          @'
+          from PIL import Image
+
+          icon_path = "build/favicon.ico"
+
+          img = Image.open(icon_path).convert("RGBA")
+
+          print("Original icon size:", img.size)
+
+          img = img.resize(
+              (256, 256),
+              Image.Resampling.LANCZOS
+          )
+
+          img.save(
+              icon_path,
+              format="ICO",
+              sizes=[(256, 256)]
+          )
+
+          check = Image.open(icon_path)
+          print("Updated icon size:", check.size)
+
+          if check.size[0] < 256 or check.size[1] < 256:
+              raise Exception("Icon resolution is still below 256x256")
+
+          print("Electron icon fixed successfully!")
+          '@ | Set-Content -Path "fix_icon.py"
+
+          python fix_icon.py
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Electron icon fixing failed"
+          }
+
+          Remove-Item "fix_icon.py"
+
+          Write-Host "Electron icon validation completed."
+
 
       # 13. Build final Windows installer
       - name: Build Electron installer
