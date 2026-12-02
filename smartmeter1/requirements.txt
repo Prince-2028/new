@@ -18,3 +18,5 @@ serial==0.0.97
 setuptools==80.9.0
 sqlparse==0.5.3
 tzdata==2025.2
+coloredlogs
+pyinstaller==6.21.0

@@ -64,14 +64,7 @@ jobs:
         working-directory: smartmeter1
         shell: pwsh
         run: |
-          python -m PyInstaller `
-            --clean `
-            --onefile `
-            --name smartmeter1 `
-            --distpath build `
-            --workpath temp_build `
-            --specpath temp_build `
-            manage.py
+         python -m PyInstaller --clean --onedir --name SmartAppBackend --collect-all coloredlogs --collect-all humanfriendly --collect-all rest_framework --collect-all django --hidden-import=rest_framework.authentication --hidden-import=rest_framework.permissions --hidden-import=rest_framework.serializers --hidden-import=rest_framework.views --hidden-import=rest_framework.viewsets --hidden-import=rest_framework.routers --hidden-import=rest_framework.parsers --hidden-import=rest_framework.renderers --hidden-import=rest_framework.throttling --hidden-import=rest_framework.filters manage.py
 
           if ($LASTEXITCODE -ne 0) {
             throw "PyInstaller backend build failed"
