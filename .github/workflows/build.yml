@@ -272,11 +272,11 @@ jobs:
           Write-Host "Installer created successfully:"
           $installer | ForEach-Object { Write-Host $_.FullName }
 
-      # 14. Upload final Windows installer
-      - name: Upload Final Windows Installer
+           # 14. Upload Only Backend EXE
+      - name: Upload Backend EXE
         uses: actions/upload-artifact@v4
         with:
-          name: DLMS-Windows-Installer
-          path: electrons/dist/*.exe
+          name: DLMS-Backend-EXE
+          path: smartmeter1/build/smartmeter1.exe
           if-no-files-found: error
           retention-days: 7
